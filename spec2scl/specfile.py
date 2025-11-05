@@ -18,25 +18,34 @@ class Specfile(object):
         self.sections = self.split_sections()
 
     def split_sections(self):
-        headers_re = [re.compile('^' + x, re.M) for x in settings.SPECFILE_SECTIONS]
-        section_starts = []
-        for header in headers_re:
-            for match in header.finditer(self.specfile):
-                section_starts.append(match.start())
-
-        section_starts.sort()
-        # this is mainly for tests - if the header is the only section
-        header_end = section_starts[0] if section_starts else len(self.specfile)
-        sections = [('%header', self.specfile[:header_end])]
-        for i in range(len(section_starts)):
-            if len(section_starts) > i + 1:
-                curr_section = self.specfile[section_starts[i]: section_starts[i + 1]]
+        """TODO: Implement this function"""
+        # Split the specfile into sections based on % directives
+        sections = []
+        lines = self.specfile.split('\n')
+        current_section_name = None
+        current_section_lines = []
+    
+        for line in lines:
+            # Check if line starts a new section (% followed by word characters)
+            section_match = re.match(r'^%([a-zA-Z_][a-zA-Z0-9_]*)', line)
+            if section_match:
+                # Save the previous section if it exists
+                if current_section_name is not None or current_section_lines:
+                    section_content = '\n'.join(current_section_lines)
+                    sections.append((current_section_name, section_content))
+            
+                # Start new section
+                current_section_name = section_match.group(1)
+                current_section_lines = [line]
             else:
-                curr_section = self.specfile[section_starts[i]:]
-            for header in headers_re:
-                if header.match(curr_section):
-                    sections.append((header.pattern[1:], curr_section))
-
+                # Add line to current section
+                current_section_lines.append(line)
+    
+        # Don't forget the last section
+        if current_section_name is not None or current_section_lines:
+            section_content = '\n'.join(current_section_lines)
+            sections.append((current_section_name, section_content))
+    
         return sections
 
     def __contains__(self, what):
