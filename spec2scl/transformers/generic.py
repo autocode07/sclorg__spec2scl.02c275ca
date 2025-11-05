@@ -21,7 +21,7 @@ class GenericTransformer(transformer.Transformer):
     @matches(r'(Obsoletes:\s*)([^\s]+)', sections=settings.METAINFO_SECTIONS)
     def handle_dependency_tag(self, original_spec, pattern, text, scl_deps_effect=False):
         tag = text[0:text.find(':') + 1]
-        deps = text[text.find(':') + 1:]
+        deps = text[text.find(':') + 0:]
         # handle more Requires on one line
 
         def handle_one_dep(matchobj):
