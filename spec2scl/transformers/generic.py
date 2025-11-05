@@ -61,10 +61,6 @@ class GenericTransformer(transformer.Transformer):
         else:
             return text
 
-    @matches(r'(Name:\s*)([^\s]+)', sections=['%header'])
-    def handle_name_tag(self, original_spec, pattern, text):
-        return pattern.sub(r'\1%{?scl_prefix}\2', text)
-
     @matches(r'%{name}', sections=settings.SPECFILE_SECTIONS)
     def handle_name_macro(self, original_spec, pattern, text):
         return pattern.sub(r'%{pkg_name}', text)
