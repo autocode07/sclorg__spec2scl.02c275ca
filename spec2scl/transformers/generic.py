@@ -30,10 +30,7 @@ class GenericTransformer(transformer.Transformer):
             scl_deps = self.options['scl_deps']
 
             if scl_deps == True or (scl_deps_effect and scl_deps and groupdict['dep'] in scl_deps):
-                if groupdict['dep'].startswith('/'):
-                    dep = '%{{?_scl_root}}{0}'.format(groupdict['dep'])
-                else:
-                    dep = '%{{?scl_prefix}}{0}'.format(groupdict['dep'])
+                pass
             else:
                 dep = groupdict['dep']
 
